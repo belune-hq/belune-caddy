@@ -302,13 +302,20 @@ jobs:
       # The suites do NOT start Caddy — they drive an existing admin API at
       # CADDY_ADMIN_URL. So stand the built image up the way Belune runs it,
       # with Belune's own Caddyfile, or the test proves nothing about this image.
+      #
+      # ⛔ Host networking is load-bearing, not a convenience. The WAF suites serve
+      # the application from the test process with httptest, which binds the
+      # runner's loopback only, and route Caddy to 127.0.0.1. On a bridge network
+      # that address is the container itself, so every proxied request 502s and
+      # the gate fails on reachability while saying nothing about the image (red
+      # from 2026-10-30, when the gate first ran those suites). It also puts the
+      # admin API on 0.0.0.0:2019 of the runner, which is ephemeral.
       - name: Start the built Caddy
         run: |
           set -euo pipefail
-          docker run -d --name caddy \
-            -p 127.0.0.1:2019:2019 -p 80:80 -p 443:443 \
+          docker run -d --name caddy --network host \
             -e BELUNE_CADDY_GLOBAL_OPTIONS=local_certs \
-            -e BELUNE_DASHBOARD_UPSTREAM=host.docker.internal:8080 \
+            -e BELUNE_DASHBOARD_UPSTREAM=127.0.0.1:8080 \
             -v "$PWD/belune/infra/caddy/Caddyfile.template:/etc/caddy/Caddyfile" \
             -v "$PWD/belune/infra/caddy/sites:/etc/caddy/sites" \
             ${{ needs.build.outputs.image_ref }}
