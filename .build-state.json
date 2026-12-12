@@ -1,5 +1,5 @@
 {
-  "caddy_version": "2.11.7",
-  "builder_digest": "sha256:ef9b65adf9a224770c6d5f6d1ae1bf99bc3caaa78d8c4bae3ea949ee6984f301",
-  "revision": 5
+  "caddy_version": "2.11.9",
+  "builder_digest": "sha256:eb9c50343f779a125fd9d5fc3fbafcde2bafb6d61454af0bdad174f3a4eb6ae6",
+  "revision": 40
 }
