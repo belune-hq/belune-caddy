@@ -330,9 +330,16 @@ jobs:
       # the packages run in parallel.
       - name: Run the suites
         working-directory: belune/apps/api
+        # ⛔ IPv4 literals, not `localhost`. On the runner Go dials `localhost` as
+        # ::1, and the visitor suites trust only IPv4 loopback and the private
+        # ranges as proxies, so a peer of ::1 reads as an untrusted CDN and they
+        # fail. On the bridge network the peer was docker0's 172.17.0.1 and this
+        # was invisible; host networking exposed it.
         env:
           BELUNE_CADDY_INTEGRATION: "1"
-          CADDY_ADMIN_URL: http://localhost:2019
+          CADDY_ADMIN_URL: http://127.0.0.1:2019
+          CADDY_HTTP_ADDR: 127.0.0.1:80
+          CADDY_HTTP_URL: http://127.0.0.1:80
         run: |
           go test -count=1 -p 1 -timeout=30m \
             ./internal/proxy/caddy/ ./internal/proxy/ ./internal/worker/
